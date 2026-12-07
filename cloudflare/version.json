@@ -2,7 +2,7 @@
   "latest_version": 28,
   "version_name": "2.0.19",
   "release_date": "2026-12-07",
-  "download_url": "https://github.com/Nivaldo-Nilngn/keryxApp/releases/download/v2.0.19/keryxApp.apk",
+  "download_url": "https://keryx-version.nivaldo-nilngn.workers.dev/keryxApp.apk",
   "ios_url": "https://keryxapp.pages.dev",
   "release_notes": "Versão 2.0.19: Nova opção Manter Tela Ligada (global ou apenas na leitura da Bíblia) e atualização do motor Android com renderização Impeller.",
   "force_update": false,
