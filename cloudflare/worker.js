@@ -4,15 +4,15 @@
  */
 
 const DEFAULT_CONFIG = {
-  latest_version: 27,
-  version_name: "2.0.18",
-  release_date: "2026-11-20",
-  download_url: "https://github.com/Nivaldo-Nilngn/keryxApp/releases/download/v2.0.18/keryxApp.apk",
+  latest_version: 28,
+  version_name: "2.0.19",
+  release_date: "2026-12-07",
+  download_url: "https://github.com/Nivaldo-Nilngn/keryxApp/releases/download/v2.0.19/keryxApp.apk",
   ios_url: "https://keryxapp.pages.dev",
-  release_notes: "Versão 2.0.18: Player da Harpa Cristã remodelado com título e tempo completos sem reticências (...), e sanitização universal de entidades HTML (como &#39;) no Devocional Diário.",
+  release_notes: "Versão 2.0.19: Nova opção Manter Tela Ligada (global ou apenas na leitura da Bíblia) e atualização do motor Android com renderização Impeller.",
   force_update: false,
   min_version: 1,
-  sha256: "880016c8f7913a81a8f79b7b981a24119780e45626f56584d176d1b5993d6f8f"
+  sha256: "9dc4efaa269a1f1f161536d9236114f5f66d86bc0497b42d10224c9d34047f7a"
 };
 
 export default {
