@@ -23,7 +23,7 @@ apply plugin: 'com.android.library'
 
 android {
     namespace 'org.dt.tdlib'
-    compileSdkVersion 31
+    compileSdkVersion 37
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8

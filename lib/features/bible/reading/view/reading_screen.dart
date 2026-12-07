@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:keryx_app/core/services/custom_font_loader.dart';
 import 'package:keryx_app/core/state/font_state.dart';
+import 'package:keryx_app/core/state/keep_screen_on_provider.dart';
 import 'package:keryx_app/core/constants/bible_metadata.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:keryx_app/core/widgets/mbiblia_top_bar.dart';
@@ -83,6 +84,17 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
   String? _selectedSubVersion;
   int? _targetVerseToScroll;
   bool _hasPrefetchedNext = false;
+  bool _bibleWakelockAcquired = false;
+
+  void _syncBibleWakelock(bool enabled) {
+    if (enabled && !_bibleWakelockAcquired) {
+      _bibleWakelockAcquired = true;
+      KeepScreenOnNotifier.acquireScope('bible_reading');
+    } else if (!enabled && _bibleWakelockAcquired) {
+      _bibleWakelockAcquired = false;
+      KeepScreenOnNotifier.releaseScope('bible_reading');
+    }
+  }
 
   @override
   void initState() {
@@ -92,6 +104,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
     _targetVerseToScroll = widget.initialVerse;
     _scrollController.addListener(_onScroll);
     _updateLastRead();
+    _syncBibleWakelock(ref.read(bibleKeepScreenOnProvider));
     if (widget.openChapterSelector) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _openSelector(initialStage: SelectorStage.chapters);
@@ -119,6 +132,7 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
 
   @override
   void dispose() {
+    _syncBibleWakelock(false);
     _scrollController.removeListener(_onScroll);
     _sessionDebounceTimer?.cancel();
     _scrollDebouncer?.cancel();
@@ -357,6 +371,9 @@ class _ReadingScreenState extends ConsumerState<ReadingScreen> {
         : !hasSelection;
     final showAudioBar = ref.watch(showReadingAudioBarProvider);
     final highlightVerseSetting = ref.watch(keryx_tts.highlightVerseProvider);
+    ref.listen<bool>(bibleKeepScreenOnProvider, (_, next) {
+      _syncBibleWakelock(next);
+    });
 
     // Seletor fino de áudio: a tela inteira só rebuilda quando o número do versículo ativo mudar
     final activeAudioVerseNumber = ref.watch(ttsPlayerProvider.select((s) {

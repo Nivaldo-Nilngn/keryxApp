@@ -10,8 +10,8 @@ import 'package:syncfusion_flutter_pdfviewer/src/annotation/text_markup.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:keryx_app/core/state/keep_screen_on_provider.dart';
 import 'package:keryx_app/core/services/graph_service.dart';
 import 'package:keryx_app/core/services/telegram/telegram_http_download_service.dart';
 import 'package:keryx_app/core/utils/navigation_utils.dart';
@@ -118,6 +118,14 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
   bool _needsSyncAgain = false; // 👈 Indica se houve alterações durante um salvamento ativo
   int? _resumeHintPage; // 👈 Armazena de qual página o usuário retomou
   Timer? _resumeHintTimer; // 👈 Timer para ocultar o aviso automaticamente
+  bool _pdfWakelockAcquired = false;
+
+  void _releasePdfWakelock() {
+    if (_pdfWakelockAcquired) {
+      _pdfWakelockAcquired = false;
+      KeepScreenOnNotifier.releaseScope('pdf');
+    }
+  }
 
   @override
   void initState() {
@@ -129,14 +137,15 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
     // 👈 Garante que o PDF só renderize após o layout inicial do sistema estar pronto
     _isLayoutFinished = true;
 
-    WakelockPlus.enable();
+    _pdfWakelockAcquired = true;
+    KeepScreenOnNotifier.acquireScope('pdf');
   }
 
   @override
   void dispose() {
     _isDisposed = true;
     _tts.stop();
-    WakelockPlus.disable();
+    _releasePdfWakelock();
     _pdfCtrl.dispose();
     _pdfMemoryBytes = null;
     super.dispose();
@@ -854,7 +863,7 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
     
     // 3. Para sons e libera travas de tela e oculta mensagens
     _tts.stop();
-    WakelockPlus.disable();
+    _releasePdfWakelock();
     if (mounted) {
       ScaffoldMessenger.of(context).clearSnackBars();
     }

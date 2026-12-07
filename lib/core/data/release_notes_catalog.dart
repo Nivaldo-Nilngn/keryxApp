@@ -5,6 +5,30 @@ class ReleaseNotesCatalog {
   /// Lista de notas de versão ordenadas da mais recente para a mais antiga
   static const List<ReleaseNoteVersion> allVersions = [
     ReleaseNoteVersion(
+      versionName: '2.0.19',
+      buildNumber: 28,
+      title: 'Manter Tela Ligada e Motor Gráfico Impeller',
+      releaseDate: '07 de Dezembro de 2026',
+      highlight:
+          'Nova opção "Manter Tela Ligada" (global nas Configurações do Sistema ou individual na Leitura da Bíblia) e atualização completa do motor Android (Gradle 9.5, AGP 9.3.1, Kotlin 2.4.20 e Impeller).',
+      items: [
+        ReleaseNoteItem(
+          category: ReleaseNoteCategory.feature,
+          title: 'Manter Tela Ligada (Global e por Tela)',
+          description:
+              'Ative nas Configurações do Sistema para manter a tela acesa em todo o app, ou ative apenas nas Configurações de Leitura da Bíblia para manter a tela ligada somente durante a leitura.',
+          customIcon: Icons.stay_primary_portrait_rounded,
+        ),
+        ReleaseNoteItem(
+          category: ReleaseNoteCategory.improvement,
+          title: 'Motor Android e Renderização Impeller',
+          description:
+              'Atualização do ambiente Android para Gradle 9.5.0, AGP 9.3.1, Kotlin 2.4.20 e renderização nativa Impeller para animações mais fluidas.',
+          customIcon: Icons.speed_rounded,
+        ),
+      ],
+    ),
+    ReleaseNoteVersion(
       versionName: '2.0.18',
       buildNumber: 27,
       title: 'Player Espaçoso sem Reticências e Sanitização do Devocional',

@@ -4,6 +4,7 @@ import 'package:keryx_app/core/theme/app_fonts.dart';
 import 'package:keryx_app/core/theme/app_theme.dart';
 import 'package:keryx_app/core/services/custom_font_loader.dart';
 import 'package:keryx_app/core/state/font_state.dart';
+import 'package:keryx_app/core/state/keep_screen_on_provider.dart';
 import 'package:keryx_app/core/utils/keryx_color_contrast.dart';
 import 'package:keryx_app/core/widgets/keryx_color_picker_dialog.dart';
 
@@ -1098,6 +1099,14 @@ class _TextSettingsBottomSheetState extends ConsumerState<TextSettingsBottomShee
                     ),
                   ],
 
+                  // Card de Manter Tela Ligada (sincronizado com as Configurações do Sistema)
+                  _buildKeepScreenOnCard(
+                    context: context,
+                    isDark: isDark,
+                    cardBg: cardBg,
+                    borderColor: borderColor,
+                  ),
+
                   const SizedBox(height: 16),
 
                   // Botão de Restaurar Padrões no Rodapé
@@ -1988,6 +1997,78 @@ class _TextSettingsBottomSheetState extends ConsumerState<TextSettingsBottomShee
           onChanged: (val) {
             ref.read(fontSettingsProvider.notifier).setSplitPage(val);
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildKeepScreenOnCard({
+    required BuildContext context,
+    required bool isDark,
+    required Color cardBg,
+    required Color borderColor,
+  }) {
+    final primaryColor = Theme.of(context).colorScheme.primary;
+    final globalKeepScreenOn = ref.watch(keepScreenOnProvider);
+    final bibleKeepScreenOn = ref.watch(bibleKeepScreenOnProvider);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Material(
+        color: cardBg,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(color: borderColor),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: SwitchListTile(
+          dense: true,
+          secondary: Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: primaryColor.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(
+              Icons.stay_primary_portrait_rounded,
+              color: primaryColor,
+              size: 18,
+            ),
+          ),
+          title: Text(
+            'Manter tela ligada na leitura',
+            style: GoogleFonts.outfit(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+          subtitle: Text(
+            globalKeepScreenOn
+                ? 'Ativo globalmente nas Configurações do Sistema'
+                : 'Evita que a tela apague apenas durante a leitura da Bíblia',
+            style: GoogleFonts.outfit(
+              fontSize: 11,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          activeThumbColor: primaryColor,
+          value: globalKeepScreenOn || bibleKeepScreenOn,
+          onChanged: globalKeepScreenOn
+              ? null
+              : (val) {
+                  ref.read(bibleKeepScreenOnProvider.notifier).setEnabled(val);
+                },
         ),
       ),
     );

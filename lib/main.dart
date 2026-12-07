@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/state/font_state.dart';
 import 'core/state/navigation_state.dart';
 import 'core/state/nav_bar_style_provider.dart';
+import 'core/state/keep_screen_on_provider.dart';
 import 'core/state/navbar_route_observer.dart';
 
 import 'core/theme/app_theme.dart';
@@ -206,6 +207,7 @@ class _KeryxAppState extends ConsumerState<KeryxApp> with WidgetsBindingObserver
 
     final appThemeMode = ref.watch(themeModeProvider);
     final systemFontSettings = ref.watch(systemFontSettingsProvider);
+    ref.watch(keepScreenOnProvider);
 
     // Garante sincronização da fonte global do sistema
     GoogleFonts.setGlobalFontFamilyOverride(systemFontSettings.fontFamily);

@@ -9,6 +9,7 @@ import 'package:keryx_app/features/bible/view_model/bible_state.dart';
 import 'package:keryx_app/core/state/font_state.dart';
 import 'package:keryx_app/core/state/nav_bar_style_provider.dart';
 import 'package:keryx_app/core/state/reading_audio_bar_provider.dart';
+import 'package:keryx_app/core/state/keep_screen_on_provider.dart';
 import 'package:keryx_app/core/services/custom_font_loader.dart';
 import 'package:keryx_app/core/state/navigation_state.dart';
 import 'package:keryx_app/features/auth/view/login_screen.dart';
@@ -1620,6 +1621,72 @@ class _UnifiedSettingsSheetState extends ConsumerState<UnifiedSettingsSheet> {
 
                   const SizedBox(height: 12),
 
+                  // ── Manter Tela Ligada (Wakelock Global) ────────────────
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.04),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: ref.watch(keepScreenOnProvider)
+                                ? AppTheme.kPrimaryGold.withValues(alpha: 0.2)
+                                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.stay_primary_portrait_rounded,
+                            color: ref.watch(keepScreenOnProvider)
+                                ? AppTheme.kPrimaryGold
+                                : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Manter Tela Ligada',
+                                style: GoogleFonts.outfit(
+                                  color: Theme.of(context).colorScheme.onSurface,
+                                  fontSize: 14.5,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 1),
+                              Text(
+                                'Impede que a tela apague durante o uso do app',
+                                style: GoogleFonts.manrope(
+                                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                                  fontSize: 11,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: ref.watch(keepScreenOnProvider),
+                          activeThumbColor: AppTheme.kPrimaryGold,
+                          onChanged: (val) {
+                            ref.read(keepScreenOnProvider.notifier).setEnabled(val);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 12),
+
                   // ── Atalhos de Teclado & Mouse (Apenas Web / Desktop / Tablet) ───
                   if (MediaQuery.sizeOf(context).width >= 720) ...[
                     Material(
@@ -1822,6 +1889,7 @@ class _UnifiedSettingsSheetState extends ConsumerState<UnifiedSettingsSheet> {
               ref.read(systemFontSettingsProvider.notifier).resetToDefault();
               ref.read(navBarStyleProvider.notifier).setStyle(NavBarStyle.floating);
               ref.read(showReadingAudioBarProvider.notifier).setVisible(true);
+              ref.read(keepScreenOnProvider.notifier).setEnabled(false);
               setState(() {});
               ScaffoldMessenger.of(context).hideCurrentSnackBar();
               ScaffoldMessenger.of(context).showSnackBar(
